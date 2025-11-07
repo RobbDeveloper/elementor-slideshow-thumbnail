@@ -162,7 +162,7 @@ final class Elementor_Thumbnail_Slideshow {
      * Register Widgets
      */
     public function register_widgets( $widgets_manager ) {
-        require_once( __DIR__ . '/thumbnail-slideshow-widget.php' );
+        require_once( __DIR__ . '/widgets/thumbnail-slideshow-widget.php' );
         $widgets_manager->register( new \Elementor_Thumbnail_Slideshow_Widget() );
     }
 

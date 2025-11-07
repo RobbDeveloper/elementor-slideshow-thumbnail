@@ -68,10 +68,15 @@ Correct structure inside ZIP:
 ```
 elementor-thumbnail-slideshow.zip
 └── elementor-thumbnail-slideshow/
+    ├── widgets/
+        └── thumbnail-slideshow-widget.php
     ├── elementor-thumbnail-slideshow.php
-    ├── thumbnail-slideshow-widget.php
-    ├── thumbnail-slideshow-script.js
-    └── thumbnail-slideshow-style.css
+    └── assets/
+        ├── js/
+            └── thumbnail-slideshow-script.js
+        └── css/
+            └── thumbnail-slideshow-style.css
+    
 ```
 
 #### Step 2: Upload via WordPress
