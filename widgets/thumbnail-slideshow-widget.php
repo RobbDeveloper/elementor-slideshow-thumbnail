@@ -1055,8 +1055,11 @@ class Elementor_Thumbnail_Slideshow_Widget extends \Elementor\Widget_Base {
             return;
         }
 
+        // Generate unique ID for this instance (important for loops)
+        $unique_id = $this->get_id() . '-' . wp_rand( 1000, 9999 );
+
         $this->add_render_attribute( 'wrapper', 'class', 'thumbnail-slideshow-wrapper' );
-        
+
         // Get responsive settings
         $aspect_ratio = $this->get_settings_for_display( 'aspect_ratio' );
         $custom_width = $this->get_settings_for_display( 'custom_aspect_ratio_width' );
@@ -1083,6 +1086,9 @@ class Elementor_Thumbnail_Slideshow_Widget extends \Elementor\Widget_Base {
 
         $this->add_render_attribute( 'wrapper', 'data-settings', wp_json_encode( $slideshow_settings ) );
 
+        // Add unique class for lightbox customization
+        $this->add_render_attribute( 'wrapper', 'data-lightbox-id', 'slideshow-' . $unique_id );
+
         ?>
         <div <?php echo $this->get_render_attribute_string( 'wrapper' ); ?>>
             
@@ -1094,20 +1100,18 @@ class Elementor_Thumbnail_Slideshow_Widget extends \Elementor\Widget_Base {
                             <div class="thumbnail-slideshow-slide <?php echo $index === 0 ? 'active' : ''; ?>" 
                                  data-slide-index="<?php echo esc_attr( $index ); ?>">
                                 <?php
-                                $image_url = $item['url'];
                                 $image_id = $item['id'];
-                                
+                                // Get the full-size image URL from the attachment ID
+                                $image_url = wp_get_attachment_image_url( $image_id, 'full' );
+
                                 if ( $settings['enable_lightbox'] === 'yes' ) {
-                                    $lightbox_attrs = [
-                                        'data-elementor-open-lightbox' => 'yes',
-                                        'data-elementor-lightbox-slideshow' => $this->get_id(),
-                                        'data-elementor-lightbox-index' => $index,
-                                    ];
                                     ?>
-                                    <a href="<?php echo esc_url( $image_url ); ?>" 
-                                       <?php foreach ( $lightbox_attrs as $attr => $value ) : ?>
-                                           <?php echo esc_attr( $attr ); ?>="<?php echo esc_attr( $value ); ?>"
-                                       <?php endforeach; ?>>
+                                    <a href="<?php echo esc_url( $image_url ); ?>"
+                                       class="elementor-clickable"
+                                       data-elementor-open-lightbox="yes"
+                                       data-elementor-lightbox-slideshow="slideshow-<?php echo esc_attr( $unique_id ); ?>"
+                                       data-elementor-lightbox-index="<?php echo esc_attr( $index ); ?>"
+                                       data-elementor-lightbox-title="<?php echo esc_attr( wp_get_attachment_caption( $image_id ) ); ?>">
                                         <?php echo wp_get_attachment_image( $image_id, 'full' ); ?>
                                     </a>
                                     <?php

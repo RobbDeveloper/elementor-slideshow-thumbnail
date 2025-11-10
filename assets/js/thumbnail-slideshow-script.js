@@ -9,8 +9,9 @@
 
     var ThumbnailSlideshow = function($scope, $) {
         var $wrapper = $scope.find('.thumbnail-slideshow-wrapper');
-        
+
         if (!$wrapper.length) {
+            console.warn('Thumbnail Slideshow: Wrapper not found');
             return;
         }
 
@@ -21,7 +22,7 @@
         var $bullets = $wrapper.find('.thumbnail-slideshow-bullet');
         var $prevArrow = $wrapper.find('.thumbnail-slideshow-arrow-prev');
         var $nextArrow = $wrapper.find('.thumbnail-slideshow-arrow-next');
-        
+
         var currentSlide = 0;
         var totalSlides = $slides.length;
         var isAnimating = false;
@@ -332,58 +333,52 @@
         }
 
         /**
-         * Configure Elementor lightbox
+         * Configure lightbox
          */
         function configureLightbox() {
-            // Create gallery data for lightbox
-            var galleryItems = [];
-            
-            $slides.each(function(index) {
-                var $img = $(this).find('img');
-                var $link = $(this).find('a');
-                
-                if ($img.length) {
-                    galleryItems.push({
-                        id: index,
-                        url: $link.length ? $link.attr('href') : $img.attr('src'),
-                        title: $img.attr('alt') || '',
-                        description: ''
-                    });
-                }
+            // Hide lightbox buttons based on settings
+            var lightboxOptions = settings.lightboxOptions || {};
+            var lightboxId = $wrapper.data('lightbox-id');
+
+            // Wait for lightbox to open and apply customizations
+            $(document).on('click', 'a[data-elementor-lightbox-slideshow="' + lightboxId + '"]', function() {
+                // Wait for lightbox to be created
+                setTimeout(function() {
+                    var $lightbox = $('.elementor-lightbox:visible, .elementor-slideshow:visible');
+
+                    if ($lightbox.length) {
+                        var $header = $lightbox.find('.elementor-slideshow__header');
+
+                        // Hide share button (svg with eicon-share-arrow)
+                        if (!lightboxOptions.share) {
+                            $header.find('svg.e-eicon-share-arrow, use[xlink\\:href="#eicon-share-arrow"]').closest('svg').hide();
+                            $header.find('.elementor-slideshow__share-menu').hide();
+                        }
+
+                        // Hide zoom buttons (zoom in and zoom out)
+                        if (!lightboxOptions.zoom) {
+                            $header.find('svg.e-eicon-zoom-in-bold, use[xlink\\:href="#eicon-zoom-in-bold"]').closest('svg').hide();
+                            $header.find('svg.e-eicon-zoom-out-bold, use[xlink\\:href="#eicon-zoom-out-bold"]').closest('svg').hide();
+                        }
+
+                        // Hide fullscreen buttons (expand and minimize)
+                        if (!lightboxOptions.fullscreen) {
+                            $header.find('svg.e-eicon-frame-expand, use[xlink\\:href="#eicon-frame-expand"]').closest('svg').hide();
+                            $header.find('svg.e-eicon-frame-minimize, use[xlink\\:href="#eicon-frame-minimize"]').closest('svg').hide();
+                        }
+
+                        // Hide slideshow button (play button if it exists)
+                        if (!lightboxOptions.slideshow) {
+                            $header.find('svg.e-eicon-play, use[xlink\\:href="#eicon-play"]').closest('svg').hide();
+                        }
+
+                        // Note: Download button is typically not in the header, check footer or other locations
+                        if (!lightboxOptions.download) {
+                            $lightbox.find('a[download], .elementor-lightbox__item__download').hide();
+                        }
+                    }
+                }, 150);
             });
-
-            // Configure lightbox options
-            if (typeof elementorFrontend !== 'undefined' && elementorFrontend.utils) {
-                var lightboxOptions = {
-                    id: $wrapper.data('slideshow-id') || 'thumbnail-slideshow-' + Math.random(),
-                    type: 'slideshow',
-                    modalOptions: {
-                        id: 'elementor-lightbox-slideshow-' + $scope.data('id')
-                    }
-                };
-
-                // Apply custom lightbox settings
-                if (settings.lightboxOptions) {
-                    if (!settings.lightboxOptions.download) {
-                        lightboxOptions.downloadButton = false;
-                    }
-                    if (!settings.lightboxOptions.share) {
-                        lightboxOptions.shareButtons = false;
-                    }
-                    if (!settings.lightboxOptions.zoom) {
-                        lightboxOptions.zoomButton = false;
-                    }
-                    if (!settings.lightboxOptions.fullscreen) {
-                        lightboxOptions.fullscreenButton = false;
-                    }
-                    if (!settings.lightboxOptions.slideshow) {
-                        lightboxOptions.slideshowButton = false;
-                    }
-                }
-
-                // Store gallery items
-                $wrapper.data('gallery-items', galleryItems);
-            }
         }
 
         /**
